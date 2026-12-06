@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>BookVerse — অ্যাডমিন</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">B</span><span><b>BookVerse</b><small>অ্যাডমিন প্যানেল</small></span></a>
+    <div class="actions">
+      <a class="btn ghost small" href="index.html">← সাইটে ফিরুন</a>
+      <button class="btn ghost small" id="logoutBtn" type="button" hidden>লগআউট</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap admin-main">
+  <p id="notice" class="banner" hidden></p>
+
+  <section id="loginBox" hidden>
+    <div class="dlg narrow loginbox">
+      <h3>অ্যাডমিন লগইন</h3>
+      <form id="loginForm" novalidate>
+        <label><span>ইমেইল</span><input id="aEmail" type="email" autocomplete="email" required></label>
+        <label><span>পাসওয়ার্ড</span><input id="aPw" type="password" autocomplete="current-password" required></label>
+        <p class="form-msg" id="aMsg" role="alert"></p>
+        <button class="btn block" type="submit">লগইন</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="orders" aria-selected="true" type="button">অর্ডার</button>
+      <button class="tab" role="tab" data-tab="books" aria-selected="false" type="button">বই</button>
+      <button class="tab" role="tab" data-tab="stats" aria-selected="false" type="button">সারসংক্ষেপ</button>
+    </div>
+
+    <div id="tab-orders">
+      <div class="section-head">
+        <h2>অর্ডার</h2>
+        <span>
+          <select id="orderFilter" class="inline-select" aria-label="Filter">
+            <option value="pending">যাচাইয়ের অপেক্ষায়</option>
+            <option value="approved">অনুমোদিত</option>
+            <option value="rejected">বাতিল</option>
+            <option value="all">সব</option>
+          </select>
+          <button class="btn ghost small" id="csvBtn" type="button">CSV ডাউনলোড</button>
+        </span>
+      </div>
+      <div id="ordersList" class="list"></div>
+    </div>
+
+    <div id="tab-books" hidden>
+      <div class="section-head"><h2>বই</h2><button class="btn small" id="newBookBtn" type="button">+ নতুন বই</button></div>
+      <div id="booksList" class="list"></div>
+    </div>
+
+    <div id="tab-stats" hidden>
+      <h2>সারসংক্ষেপ</h2>
+      <div class="stats" id="statsBox"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="bookForm" aria-labelledby="bfTitle">
+  <div class="dlg">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h3 id="bfTitle">বই</h3>
+    <form id="bookFormEl" novalidate>
+      <div class="form-grid">
+        <label><span>নাম (বাংলা) *</span><input id="fTitleBn" maxlength="200" required></label>
+        <label><span>Title (English)</span><input id="fTitleEn" maxlength="200"></label>
+        <label><span>লেখক *</span><input id="fAuthor" maxlength="150" required></label>
+        <label><span>ক্যাটাগরি</span><select id="fCat"></select></label>
+        <label class="full"><span>বিবরণ</span><textarea id="fDesc" rows="4" maxlength="5000"></textarea></label>
+        <label><span>ই-বুকের দাম (৳) — ফাঁকা = ই-বুক নেই</span><input id="fEprice" type="number" min="0" step="1" inputmode="decimal"></label>
+        <label><span>ছাপা বইয়ের দাম (৳) — ফাঁকা = ছাপা নেই</span><input id="fPprice" type="number" min="0" step="1" inputmode="decimal"></label>
+        <label><span>ছাপা বইয়ের স্টক (কপি)</span><input id="fStock" type="number" min="0" step="1" value="0"></label>
+        <label class="radio checkline"><input id="fPublished" type="checkbox"><span>প্রকাশিত (সাইটে দেখা যাবে)</span></label>
+        <label><span>প্রচ্ছদ (JPG/PNG/WebP, সর্বোচ্চ ২ MB)</span><input id="fCover" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted" id="fCoverNow"></small></label>
+        <label><span>ই-বুক PDF (সর্বোচ্চ ৫০ MB)</span><input id="fPdf" type="file" accept="application/pdf"><small class="muted" id="fPdfNow"></small></label>
+      </div>
+      <p class="form-msg" id="fMsg" role="alert"></p>
+      <button class="btn block" id="fSave" type="submit">সংরক্ষণ</button>
+    </form>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
