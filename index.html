@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; worker-src blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>BookVerse — জ্ঞান থাকুক হাতের মুঠোয়</title>
 <meta name="description" content="BookVerse: বাংলাদেশের পাঠকদের জন্য দ্বিভাষিক অনলাইন বুকশপ — একাডেমিক, BCS, সাহিত্য ও মনোবিজ্ঞানের বই।">
@@ -160,6 +160,12 @@
       <button class="btn block" id="coSubmit" type="submit" data-i18n="submit_order"></button>
     </form>
   </div>
+</dialog>
+
+<!-- ই-বুক রিডার -->
+<dialog id="readerDialog" class="reader" aria-labelledby="rdTitle">
+  <div class="rd-bar"><b id="rdTitle"></b><button class="btn ghost small" type="button" data-close data-i18n="close"></button></div>
+  <div id="rdPages" class="rd-pages"></div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>

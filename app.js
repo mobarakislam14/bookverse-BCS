@@ -6,7 +6,7 @@
 
   const state = { books: [], cat: 'all', q: '', limit: 24, user: null, profile: null, owned: new Set(), ownedRows: [], orders: [], pending: null, authMode: 'login', checkout: null, loaded: false };
 
-  ['bookDialog', 'authDialog', 'checkoutDialog'].forEach((id) => wireDialog($(id)));
+  ['bookDialog', 'authDialog', 'checkoutDialog', 'readerDialog'].forEach((id) => wireDialog($(id)));
 
   /* ---------- books ---------- */
   async function loadBooks() {
@@ -80,9 +80,7 @@
     const box = $('bdBuy');
     box.replaceChildren();
     if (state.owned.has(b.id) && b.ebook_path) {
-      box.append(
-        el('button', { class: 'btn', type: 'button', text: t('read'), onclick: () => openSigned('books-private', b.ebook_path, false) }),
-        el('button', { class: 'btn ghost', type: 'button', text: t('download'), onclick: () => openSigned('books-private', b.ebook_path, true) }));
+      box.append(el('button', { class: 'btn', type: 'button', text: t('read'), onclick: () => openReader(b) }));
     } else {
       if (b.ebook_path && b.ebook_price != null) {
         box.append(el('button', { class: 'btn', type: 'button', text: `${t('buy_ebook')} — ${money(b.ebook_price)}`, onclick: () => startBuy(b, 'ebook') }));
@@ -264,8 +262,7 @@
       return el('div', { class: 'row' },
         coverEl(b, 'mini'),
         el('div', { class: 'grow' }, el('b', { text: bookTitle(b) }), el('div', { class: 'muted', text: b.author })),
-        el('button', { class: 'btn small', type: 'button', text: t('read'), onclick: () => openSigned('books-private', b.ebook_path, false) }),
-        el('button', { class: 'btn ghost small', type: 'button', text: t('download'), onclick: () => openSigned('books-private', b.ebook_path, true) }));
+        el('button', { class: 'btn small', type: 'button', text: t('read'), onclick: () => openReader(b) }));
     }) : [el('p', { class: 'muted', text: t('library_empty') })]));
 
     const ol = $('ordersList');
@@ -291,6 +288,123 @@
       if (state.owned.has(p.book.id)) openBook(p.book); else openCheckout(p.book, p.format);
     }
   }
+
+
+  /* ---------- রিডার (শুধু পড়া; ডাউনলোড বাটন নেই) ---------- */
+  const PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+  let pdfjsReady = null, readerDoc = null, readerObs = null;
+
+  function loadPdfjs() {
+    if (pdfjsReady) return pdfjsReady;
+    pdfjsReady = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = PDFJS_BASE + 'build/pdf.min.js';
+      s.onload = async () => {
+        try {
+          const r = await fetch(PDFJS_BASE + 'build/pdf.worker.min.js');
+          const txt = await r.text();
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' }));
+          resolve(window.pdfjsLib);
+        } catch (e) { reject(e); }
+      };
+      s.onerror = () => reject(new Error('pdfjs load failed'));
+      document.head.append(s);
+    });
+    pdfjsReady.catch(() => { pdfjsReady = null; });
+    return pdfjsReady;
+  }
+
+  function watermark(ctx, w, h) {
+    const txt = (state.user && state.user.email) || '';
+    if (!txt) return;
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    ctx.fillStyle = '#000';
+    const fs = Math.max(14, Math.round(w / 26));
+    ctx.font = fs + 'px sans-serif';
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(-Math.PI / 6);
+    const tw = ctx.measureText(txt).width + fs * 2;
+    for (let y = -h; y < h; y += fs * 4.5) {
+      for (let x = -w; x < w; x += tw) ctx.fillText(txt, x, y);
+    }
+    ctx.restore();
+  }
+
+  async function renderPage(n, holder, cssWidth) {
+    if (!readerDoc || holder.dataset.done) return;
+    holder.dataset.done = '1';
+    const page = await readerDoc.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    const scale = cssWidth / base.width;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = page.getViewport({ scale: scale * dpr });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+    canvas.style.width = cssWidth + 'px';
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    watermark(canvas.getContext('2d'), canvas.width, canvas.height);
+    holder.style.height = '';
+    holder.replaceChildren(canvas);
+  }
+
+  function closeReader() {
+    if (readerObs) { readerObs.disconnect(); readerObs = null; }
+    if (readerDoc) { try { readerDoc.destroy(); } catch (e) { /* ignore */ } readerDoc = null; }
+    $('rdPages').replaceChildren();
+  }
+
+  async function openReader(book) {
+    if (!sb || !book || !book.ebook_path) return;
+    const dlg = $('readerDialog');
+    const box = $('rdPages');
+    $('rdTitle').textContent = bookTitle(book);
+    box.replaceChildren(el('p', { class: 'rd-msg', text: t('loading') }));
+    if ($('bookDialog').open) $('bookDialog').close();
+    dlg.showModal();
+    try {
+      const pdfjs = await loadPdfjs();
+      const { data, error } = await sb.storage.from('books-private').download(book.ebook_path);
+      if (error || !data) throw error || new Error('download failed');
+      const buf = await data.arrayBuffer();
+      if (!dlg.open) return;
+      const doc = await pdfjs.getDocument({
+        data: buf, isEvalSupported: false,
+        cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true,
+        standardFontDataUrl: PDFJS_BASE + 'standard_fonts/'
+      }).promise;
+      if (!dlg.open) { doc.destroy(); return; }
+      readerDoc = doc;
+      const cssWidth = Math.min(Math.floor(box.clientWidth || window.innerWidth) - 8, 900);
+      const first = await doc.getPage(1);
+      const v1 = first.getViewport({ scale: 1 });
+      const estH = Math.round(cssWidth * v1.height / v1.width);
+      const holders = [];
+      for (let n = 1; n <= doc.numPages; n++) {
+        const h = el('div', { class: 'rd-page', 'data-n': n });
+        h.style.height = estH + 'px';
+        holders.push(h);
+      }
+      box.replaceChildren(...holders);
+      readerObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) renderPage(Number(en.target.dataset.n), en.target, cssWidth).catch(() => { /* ignore */ });
+        });
+      }, { root: box, rootMargin: '800px 0px' });
+      holders.forEach((h) => readerObs.observe(h));
+    } catch (e) {
+      box.replaceChildren(el('p', { class: 'rd-msg', text: t('err_open_file') }));
+    }
+  }
+
+  (function protectReader() {
+    const d = $('readerDialog');
+    ['contextmenu', 'dragstart', 'selectstart', 'copy', 'cut'].forEach((ev) => d.addEventListener(ev, (e) => e.preventDefault()));
+    d.addEventListener('close', closeReader);
+    document.addEventListener('keydown', (e) => {
+      if (d.open && (e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'u'].includes((e.key || '').toLowerCase())) e.preventDefault();
+    });
+  })();
 
   /* ---------- misc ---------- */
   function renderAll() { renderChips(); renderGrid(); renderMine(); paintStatic(); }
