@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookVerse — Digital Bookstore</title>
+<style>
+:root{--navy:#142b40;--blue:#245b78;--cream:#f6f4ef;--ink:#1d2933;--muted:#647482;--line:#e2e7ea;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:var(--navy);color:white;padding:22px max(5vw,20px) 34px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1100px;margin:auto}
+.brand{font-weight:800;font-size:25px;letter-spacing:.4px}.nav-actions{display:flex;gap:9px;align-items:center}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:650;background:var(--blue);color:white}
+button.secondary{background:#e9eff3;color:var(--navy)}button.light{background:white;color:var(--navy)}
+.hero{max-width:1100px;margin:35px auto 0}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:0 0 10px}.hero p{color:#d4e0e8;margin:0 0 20px}
+.search{display:flex;gap:8px;max-width:580px}.search input{flex:1;min-width:0;padding:13px 14px;border-radius:10px;border:0;font-size:16px}
+main{max-width:1100px;margin:30px auto;padding:0 20px 60px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h2{font-size:23px;margin:0}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #152b4010}
+.cover{height:190px;display:grid;place-items:center;padding:20px;text-align:center;color:white;background:linear-gradient(145deg,#1d4059,#6c8796);font-weight:800;font-size:22px}
+.card-body{padding:14px}.card h3{font-size:17px;margin:0 0 4px}.price{font-weight:800;color:var(--blue);margin:9px 0}.card-actions{display:flex;gap:8px}.card-actions button{flex:1;padding:9px 8px;font-size:14px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-top:26px}.panel h2{margin-bottom:8px}
+footer{text-align:center;color:var(--muted);padding:25px;border-top:1px solid var(--line);font-size:13px}
+.modal{position:fixed;inset:0;background:#071522a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}
+.dialog{background:white;border-radius:16px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}.dialog h2{margin-bottom:10px}
+label{display:block;font-weight:650;margin:12px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #ccd6dc;border-radius:9px;font:inherit}
+.row{display:flex;gap:10px}.row>*{flex:1}.notice{background:#fff7df;border:1px solid #f0dfa8;padding:12px;border-radius:10px;font-size:14px;margin:12px 0}
+.hidden{display:none!important}
+@media(max-width:600px){nav{align-items:flex-start}.brand{font-size:21px}.hero{margin-top:27px}.row{display:block}.row>*{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header>
+<nav><div class="brand">📚 BookVerse</div><div class="nav-actions"><button class="light" id="langBtn">বাংলা / EN</button><button class="light" id="adminBtn">Admin</button></div></nav>
+<section class="hero"><h1 id="heroTitle">জ্ঞান থাকুক হাতের মুঠোয়।</h1><p id="heroSub">বই খুঁজুন, কিনুন, নিজের লাইব্রেরিতে পড়ুন।</p>
+<div class="search"><input id="search" placeholder="বইয়ের নাম বা লেখক খুঁজুন…"><button id="searchBtn">খুঁজুন</button></div></section>
+</header>
+<main>
+<div class="toolbar"><div><h2 id="booksTitle">সব বই</h2><div class="muted" id="bookCount">নির্বাচিত বইগুলো দেখুন</div></div><select id="category" style="max-width:190px"><option value="">সব ক্যাটাগরি</option><option>Psychology</option><option>English</option><option>BCS</option><option>Literature</option><option>Other</option></select></div>
+<div class="grid" id="bookGrid"></div>
+<section class="panel"><h2 id="howTitle">কীভাবে বই কিনবেন?</h2><ol id="howList"><li>পছন্দের বই নির্বাচন করে “কিনুন” চাপুন।</li><li>ম্যানুয়াল পেমেন্টের নির্দেশনা অনুসরণ করুন।</li><li>পেমেন্ট রেফারেন্স জমা দিন; অ্যাডমিন যাচাই করে অ্যাক্সেস দেবেন।</li></ol><div class="notice" id="paymentNote">ডেমো: এখানে আপনার bKash/Nagad নম্বর ও পেমেন্ট নির্দেশনা বসাতে হবে। এই সংস্করণে কোনো বাস্তব পেমেন্ট নেওয়া হয় না।</div></section>
+<section class="panel"><h2 id="libraryTitle">আমার লাইব্রেরি</h2><p class="muted" id="libraryDesc">অনুমোদিত বইয়ের অ্যাক্সেস এখানে দেখানো হবে। এই ডেমোতে অর্ডার অনুরোধ শুধু এই ব্রাউজারে সংরক্ষিত হয়।</p><div id="myLibrary" class="muted">এখনো কোনো বই অনুমোদিত হয়নি।</div></section>
+</main>
+<footer>© <span id="year"></span> BookVerse · Read. Learn. Grow.</footer>
+
+<div class="modal" id="modal"><div class="dialog"><button class="secondary" style="float:right" id="closeModal">বন্ধ করুন ✕</button><div id="modalContent"></div></div></div>
+<script>
+const demoBooks=[
+{id:1,title:"মনোবিজ্ঞানের প্রাথমিক পাঠ",en:"Introduction to Psychology",author:"BookVerse Editorial",category:"Psychology",price:200,desc:"মনোবিজ্ঞানের মৌলিক ধারণা নিয়ে একটি নমুনা বই।"},
+{id:2,title:"English Vocabulary Builder",en:"English Vocabulary Builder",author:"BookVerse Editorial",category:"English",price:150,desc:"শব্দভান্ডার অনুশীলনের জন্য নমুনা বই।"},
+{id:3,title:"BCS প্রস্তুতি: সাধারণ জ্ঞান",en:"BCS General Knowledge",author:"BookVerse Editorial",category:"BCS",price:250,desc:"BCS প্রস্তুতির জন্য নমুনা বই।"}
+];
+let books=JSON.parse(localStorage.getItem("bv_books")||"null")||demoBooks;
+let orders=JSON.parse(localStorage.getItem("bv_orders")||"[]");
+let approved=JSON.parse(localStorage.getItem("bv_approved")||"[]");
+let english=false,activeBook=null;
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem("bv_books",JSON.stringify(books));localStorage.setItem("bv_orders",JSON.stringify(orders));localStorage.setItem("bv_approved",JSON.stringify(approved))};
+function render(){
+ const q=$("search").value.toLowerCase(),cat=$("category").value;
+ const list=books.filter(b=>(!cat||b.category===cat)&&(`${b.title} ${b.en||""} ${b.author}`.toLowerCase().includes(q)));
+ $("bookGrid").innerHTML=list.map(b=>`<article class="card"><div class="cover">${esc(english?(b.en||b.title):b.title)}</div><div class="card-body"><h3>${esc(english?(b.en||b.title):b.title)}</h3><div class="muted">${esc(b.author)} · ${esc(b.category)}</div><p class="muted">${esc(b.desc||"")}</p><div class="price">৳${Number(b.price).toLocaleString("en-US")}</div><div class="card-actions"><button onclick="details(${b.id})">${english?"Details":"বিস্তারিত"}</button><button onclick="buy(${b.id})">${english?"Buy":"কিনুন"}</button></div></div></article>`).join("")||`<p class="muted">${english?"No books found.":"কোনো বই পাওয়া যায়নি।"}</p>`;
+ $("bookCount").textContent=`${list.length} ${english?"books":"টি বই"}`;
+ $("myLibrary").innerHTML=approved.length?approved.map(id=>{let b=books.find(x=>x.id===id);return b?`<p>📖 ${esc(b.title)} <button onclick="readBook(${id})">${english?"Read":"পড়ুন"}</button></p>`:""}).join(""):"এখনো কোনো বই অনুমোদিত হয়নি।";
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(html){$("modalContent").innerHTML=html;$("modal").classList.add("show")}
+function details(id){let b=books.find(x=>x.id===id);show(`<h2>${esc(b.title)}</h2><p class="muted">${esc(b.author)} · ${esc(b.category)}</p><p>${esc(b.desc)}</p><h3>৳${b.price}</h3><button onclick="buy(${id})">বই কিনুন</button>`)}
+function buy(id){let b=books.find(x=>x.id===id);activeBook=id;show(`<h2>বই কেনার অনুরোধ</h2><p><b>${esc(b.title)}</b> — ৳${b.price}</p><div class="notice">বিক্রেতার bKash/Nagad নম্বর ও পেমেন্ট নির্দেশনা এখানে যোগ করতে হবে। টাকা পাঠানোর আগে বিক্রেতার সঙ্গে নিশ্চিত হোন।</div><form id="orderForm"><label>আপনার নাম</label><input name="name" required><label>ইমেইল বা ফোন</label><input name="contact" required><label>পেমেন্ট মাধ্যম</label><select name="method"><option>bKash</option><option>Nagad</option><option>অন্যান্য</option></select><label>Transaction ID / পেমেন্ট রেফারেন্স</label><input name="trx" required><button style="margin-top:15px">অনুরোধ জমা দিন</button></form><p class="muted">অ্যাডমিন যাচাই না করা পর্যন্ত বইয়ের অ্যাক্সেস দেওয়া হবে না।</p>`);
+ $("orderForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);orders.push({id:Date.now(),bookId:id,name:f.get("name"),contact:f.get("contact"),method:f.get("method"),trx:f.get("trx"),status:"pending"});save();$("modal").classList.remove("show");alert("ডেমো অনুরোধ এই ব্রাউজারে সংরক্ষিত হয়েছে। বাস্তবে অ্যাডমিনের কাছে পাঠাতে সার্ভার/ডেটাবেস লাগবে।");};
+}
+function readBook(id){let b=books.find(x=>x.id===id);show(`<h2>${esc(b.title)}</h2><div class="notice">এখানে অনুমোদিত বইয়ের reader দেখানো হবে। এই ডেমোতে PDF ফাইল সংযুক্ত নেই।</div><p>বাস্তব সংস্করণে সুরক্ষিত reader-এ বইয়ের পৃষ্ঠা দেখা যাবে।</p>`)}
+function admin(){show(`<h2>Admin demo</h2><div class="notice">এটি নিরাপদ admin login নয়। এই ডেমোতে কোনো পাসওয়ার্ড/সার্ভার নেই। পাবলিক সাইটে এভাবে চালু করবেন না।</div><h3>নতুন বই যোগ করুন</h3><form id="addForm"><label>বইয়ের নাম</label><input name="title" required><label>English title</label><input name="en"><label>লেখক</label><input name="author" required><label>ক্যাটাগরি</label><select name="category"><option>Psychology</option><option>English</option><option>BCS</option><option>Literature</option><option>Other</option></select><label>মূল্য (টাকা)</label><input name="price" type="number" min="0" required><label>বিবরণ</label><textarea name="desc"></textarea><button style="margin-top:12px">বই যোগ করুন</button></form><hr><h3>পেমেন্ট অনুরোধ (${orders.length})</h3>${orders.map(o=>{let b=books.find(x=>x.id===o.bookId);return `<p>${esc(o.name)} · ${esc(b?.title||"বই")} · ${esc(o.trx)} · ${o.status} <button onclick="approve(${o.id})">Approve</button></p>`}).join("")||"<p class=muted>কোনো অনুরোধ নেই</p>"}`);
+ $("addForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);books.push({id:Date.now(),title:f.get("title"),en:f.get("en"),author:f.get("author"),category:f.get("category"),price:Number(f.get("price")),desc:f.get("desc")});save();$("modal").classList.remove("show");render();};
+}
+function approve(orderId){let o=orders.find(x=>x.id===orderId);if(o){o.status="approved";if(!approved.includes(o.bookId))approved.push(o.bookId);save();admin();render()}}
+$("langBtn").onclick=()=>{english=!english;$("heroTitle").textContent=english?"Knowledge at your fingertips.":"জ্ঞান থাকুক হাতের মুঠোয়।";$("heroSub").textContent=english?"Discover, purchase and read in your personal library.":"বই খুঁজুন, কিনুন, নিজের লাইব্রেরিতে পড়ুন।";$("booksTitle").textContent=english?"All books":"সব বই";$("howTitle").textContent=english?"How to buy":"কীভাবে বই কিনবেন?";$("libraryTitle").textContent=english?"My Library":"আমার লাইব্রেরি";render()};
+$("adminBtn").onclick=admin;$("searchBtn").onclick=render;$("search").oninput=render;$("category").onchange=render;$("closeModal").onclick=()=>$("modal").classList.remove("show");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};$("year").textContent=new Date().getFullYear();render();
+</script>
+</body></html>
